@@ -218,7 +218,16 @@ public static class AdminRoutes
             var callbackUrl = $"{context.Request.Scheme}://{context.Request.Host}/api/admin/v1/auth/oauth/callback";
             if (!OAuthService.IsRedirectUriAllowed(appRecord, callbackUrl))
             {
-                return Results.Redirect("/?oauth_error=redirect_uri_not_allowed");
+                if (!host.Database.TryAutoRegisterAdminCallbackUri(callbackUrl, host.CurrentConfig.AllowAdminPanelPublicAccess))
+                {
+                    return Results.Redirect("/?oauth_error=redirect_uri_not_allowed");
+                }
+
+                appRecord = host.Database.GetOAuthAppByClientId(KernelConstants.AdminDashboardClientId);
+                if (appRecord is null || !OAuthService.IsRedirectUriAllowed(appRecord, callbackUrl))
+                {
+                    return Results.Redirect("/?oauth_error=redirect_uri_not_allowed");
+                }
             }
 
             CleanupExpiredOAuthStates();

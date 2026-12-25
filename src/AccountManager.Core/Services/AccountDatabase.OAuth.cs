@@ -142,6 +142,91 @@ public sealed partial class AccountDatabase
         updateCmd.ExecuteNonQuery();
     }
 
+    public bool TryAutoRegisterAdminCallbackUri(string? rawCallbackUri, bool allowAdminPublicAccess)
+    {
+        if (!allowAdminPublicAccess || string.IsNullOrWhiteSpace(rawCallbackUri))
+        {
+            return false;
+        }
+
+        var candidate = rawCallbackUri.Trim();
+        if (!Uri.TryCreate(candidate, UriKind.Absolute, out var parsed) ||
+            (parsed.Scheme != Uri.UriSchemeHttp && parsed.Scheme != Uri.UriSchemeHttps) ||
+            !string.IsNullOrEmpty(parsed.Query) ||
+            !string.IsNullOrEmpty(parsed.Fragment) ||
+            !string.Equals(parsed.AbsolutePath, "/api/admin/v1/auth/oauth/callback", StringComparison.Ordinal))
+        {
+            return false;
+        }
+
+        if (IsLoopbackHost(parsed.Host))
+        {
+            return false;
+        }
+
+        using var connection = OpenConnection();
+        using var transaction = connection.BeginTransaction();
+
+        string? existingText;
+        using (var fetchCmd = connection.CreateCommand())
+        {
+            fetchCmd.Transaction = transaction;
+            fetchCmd.CommandText = "SELECT redirect_uris FROM oauth_apps WHERE LOWER(client_id) = LOWER($clientId) LIMIT 1;";
+            fetchCmd.Parameters.AddWithValue("$clientId", KernelConstants.AdminDashboardClientId);
+            existingText = fetchCmd.ExecuteScalar() as string;
+            if (existingText is null)
+            {
+                return false;
+            }
+        }
+
+        var existingList = existingText
+            .Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            .ToList();
+
+        if (existingList.Contains(candidate))
+        {
+            return true;
+        }
+
+        var hasNonLoopback = existingList.Any(u =>
+            Uri.TryCreate(u, UriKind.Absolute, out var existingUri) &&
+            !IsLoopbackHost(existingUri.Host));
+
+        if (hasNonLoopback)
+        {
+            return false;
+        }
+
+        existingList.Add(candidate);
+
+        using (var updateCmd = connection.CreateCommand())
+        {
+            updateCmd.Transaction = transaction;
+            updateCmd.CommandText = "UPDATE oauth_apps SET redirect_uris = $uris WHERE LOWER(client_id) = LOWER($clientId);";
+            updateCmd.Parameters.AddWithValue("$uris", string.Join('\n', existingList));
+            updateCmd.Parameters.AddWithValue("$clientId", KernelConstants.AdminDashboardClientId);
+            updateCmd.ExecuteNonQuery();
+        }
+
+        transaction.Commit();
+        OAuthAppsChanged?.Invoke();
+        return true;
+    }
+
+    private static bool IsLoopbackHost(string? host)
+    {
+        if (string.IsNullOrWhiteSpace(host))
+        {
+            return false;
+        }
+
+        var trimmed = host.Trim().Trim('[', ']');
+        return string.Equals(trimmed, "127.0.0.1", StringComparison.OrdinalIgnoreCase) ||
+               string.Equals(trimmed, "localhost", StringComparison.OrdinalIgnoreCase) ||
+               string.Equals(trimmed, "::1", StringComparison.OrdinalIgnoreCase);
+    }
+
     private static void NormalizeOAuthAppSortOrders(SqliteConnection connection)
     {
         var ids = new List<string>();
