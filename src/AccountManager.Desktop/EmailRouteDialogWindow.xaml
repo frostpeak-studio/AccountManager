@@ -1,0 +1,47 @@
+<Window x:Class="AccountManager.Desktop.EmailRouteDialogWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="编辑直达链接路径"
+        Icon="pack://application:,,,/accountmanager.ico"
+        Width="440"
+        SizeToContent="Height"
+        ResizeMode="NoResize"
+        ShowInTaskbar="False"
+        WindowStartupLocation="CenterOwner">
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <StackPanel Grid.Row="0" Margin="0,0,0,12">
+            <TextBlock x:Name="PathLabel"
+                       Text="直达链接路径（留空则不显示直达按钮与链接）"
+                       Style="{StaticResource FieldLabelStyle}"
+                       TextWrapping="Wrap" />
+            <TextBox x:Name="PathTextBox"
+                     Style="{StaticResource FormTextBoxStyle}"
+                     TextWrapping="Wrap" />
+        </StackPanel>
+
+        <TextBlock x:Name="ErrorText"
+                   Grid.Row="1"
+                   Style="{StaticResource DialogErrorTextStyle}" />
+
+        <StackPanel Grid.Row="2"
+                    Orientation="Horizontal"
+                    HorizontalAlignment="Right">
+            <Button x:Name="SaveButton"
+                    Content="保存"
+                    Style="{StaticResource DialogActionButtonStyle}"
+                    IsDefault="True"
+                    Margin="0,0,10,0"
+                    Click="OnSaveClick" />
+            <Button x:Name="CancelButton"
+                    Content="取消"
+                    Style="{StaticResource DialogActionButtonStyle}"
+                    IsCancel="True" />
+        </StackPanel>
+    </Grid>
+</Window>

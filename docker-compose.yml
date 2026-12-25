@@ -1,0 +1,16 @@
+services:
+  accountmanager:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: frostpeak/accountmanager:latest
+    container_name: accountmanager
+    restart: unless-stopped
+    ports:
+      - "50000:50000"
+      - "50001:50001"
+    volumes:
+      - ./data:/data
+    environment:
+      - TZ=Asia/Shanghai
+      - AM_DATA_DIR=/data

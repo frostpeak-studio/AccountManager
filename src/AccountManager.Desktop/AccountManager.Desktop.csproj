@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>true</SelfContained>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>FrostPeak-AccountManager</AssemblyName>
+    <Product>FrostPeak-AccountManager</Product>
+    <RootNamespace>AccountManager.Desktop</RootNamespace>
+    <CompressionEnabled>false</CompressionEnabled>
+    <ApplicationIcon>..\..\accountmanager.ico</ApplicationIcon>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Resource Include="..\..\accountmanager.ico" Link="accountmanager.ico" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\AccountManager.Contracts\AccountManager.Contracts.csproj" />
+  </ItemGroup>
+
+</Project>

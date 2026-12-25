@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="src/AccountManager.Contracts/AccountManager.Contracts.csproj" />
+  <Project Path="src/AccountManager.Core/AccountManager.Core.csproj" />
+  <Project Path="src/AccountManager.Desktop/AccountManager.Desktop.csproj" />
+</Solution>
