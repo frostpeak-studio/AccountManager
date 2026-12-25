@@ -149,7 +149,7 @@ public sealed record ServerConfig
     public string BrandName { get; init; } = DefaultBrandName;
     public string ListenIp { get; init; } = DefaultListenIp;
     public int ListenPort { get; init; } = DefaultListenPort;
-    public bool EnableAdminPanel { get; init; } = false;
+    public bool EnableAdminPanel { get; init; } = true;
     public bool AllowAdminPanelPublicAccess { get; init; } = true;
     public int AdminPanelPort { get; init; } = DefaultAdminPanelPort;
     public string PublicBaseUrl { get; init; } = string.Empty;
@@ -228,7 +228,7 @@ public static partial class ServerConfigValidator
         EmailThemeConfig? emailTheme = null,
         EmailNotificationsConfig? emailNotifications = null,
         string? brandName = null,
-        bool enableAdminPanel = false,
+        bool enableAdminPanel = true,
         bool allowAdminPanelPublicAccess = true,
         string? adminPanelPortText = null)
     {

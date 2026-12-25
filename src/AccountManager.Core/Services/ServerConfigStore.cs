@@ -96,7 +96,7 @@ public sealed partial class ServerConfigStore
             AdminPanelPort = adminPort,
             PublicBaseUrl = publicBaseUrl,
             Language = language,
-            EnableAdminPanel = IsRunningInContainer(),
+            EnableAdminPanel = true,
             AllowAdminPanelPublicAccess = true
         };
     }
