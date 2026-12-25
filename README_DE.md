@@ -82,6 +82,14 @@ docker run -d \
 
 ---
 
+## Ersteinrichtung & Regeln für öffentlichen Zugriff
+
+- **Zuerst HTTPS einrichten**: Der Server erzwingt kein HTTPS, aber **bei öffentlichem Betrieb muss vor dem ersten Aufruf ein Reverse-Proxy mit HTTPS eingerichtet sein** (Passkeys/WebAuthn erfordern HTTPS und der erste Aufruf legt das automatisch registrierte Schema fest).
+- **Ersten Administrator anlegen** (nach dem Start zeitnah durchführen): Öffne das Admin-Panel (z. B. `https://admin.example.com`) für die automatische Ersteinrichtung bei 0 Konten, oder registriere das erste Konto im Besucherpanel (**das erste registrierte Konto wird automatisch Administrator**).
+- **Automatische Callback-Registrierung (`admindashboard`)**: Beim ersten OAuth-Login über eine nicht-lokale Adresse wird `/api/admin/v1/auth/oauth/callback` automatisch zu `admindashboard` hinzugefügt und danach **gesperrt**. Eine erneute automatische Registrierung erfolgt nur, wenn **Öffentlichen Zugriff erlauben** aktiv ist und nur noch Loopback-Adressen (`127.0.0.1` / `localhost` / `::1`) in der Liste stehen.
+
+---
+
 ## Umgebungsvariablen (Docker / Erststart)
 
 | Variable | Standard | Beschreibung |

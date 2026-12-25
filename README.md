@@ -86,10 +86,15 @@ docker run -d \
 
 ---
 
-## First-Run Initialization
+## First-Run Initialization & Public Access Rules
 
-- **Docker / Headless**: Open the Admin Panel (e.g. `http://<IP>:50001`). When no accounts exist yet, an initialization page will prompt you to create the first administrator account. Alternatively, register on the Visitor Panel — **the first registered account automatically becomes an administrator**.
-- **Reverse Proxy / Remote Admin Login**: When accessing the Admin Panel via a domain or LAN IP, set `AM_ADMIN_BASE_URL` (e.g. `https://admin.example.com`). On startup, its OAuth callback URL is automatically added to the built-in `admindashboard` client.
+- **Configure HTTPS First**: The server itself does not enforce HTTPS (to keep LAN and reverse-proxy setups flexible), but **for any public deployment you must configure your reverse proxy with HTTPS before your first visit** — browsers also require HTTPS for Passkeys (WebAuthn), and the first visit determines the auto-registered callback scheme.
+- **Create the First Administrator Account** (complete promptly after public deployment to prevent unauthorized registration):
+  - **Admin Panel Direct Init (Recommended)**: Open your Admin Panel URL (e.g. `https://admin.example.com`). When 0 accounts exist, an initialization screen appears automatically to create the first administrator and sign you in (permanently disabled once created).
+  - **Or Visitor Panel Registration**: Register the first account on the Visitor Panel — **the first registered account automatically becomes an administrator**, after which visiting the Admin Panel signs you in via OAuth.
+- **Automatic Admin Callback Registration (`admindashboard`)**:
+  - When an unauthenticated public visit to the Admin Panel initiates OAuth login for `admindashboard`, the server automatically appends that Admin Panel callback URL (`/api/admin/v1/auth/oauth/callback`) to `admindashboard`'s allowed Redirect URIs and **locks** auto-registration afterwards.
+  - Subsequent visits from other domains will not be auto-added. Auto-registration only triggers again if **Allow Public Access** is enabled **and** only loopback callback URIs (`127.0.0.1` / `localhost` / `::1`) remain in `admindashboard` (for example, after you remove the old public URI when migrating domains). You can also pre-register URLs anytime via `AM_ADMIN_BASE_URL`.
 
 ---
 

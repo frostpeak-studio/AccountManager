@@ -82,6 +82,14 @@ docker run -d \
 
 ---
 
+## Initialisation et règles d'accès public
+
+- **Configurez HTTPS avant la première visite** : Le serveur n'impose pas HTTPS, mais **en déploiement public vous devez configurer un reverse proxy HTTPS avant d'y accéder** (Passkeys/WebAuthn exigent HTTPS et la première visite détermine le schéma enregistré).
+- **Créez le premier administrateur** (rapidement après déploiement) : ouvrez le panneau d'administration (ex. `https://admin.example.com`) pour l'écran d'initialisation automatique (0 compte), ou inscrivez le premier compte sur le panneau visiteur (**le premier compte inscrit devient automatiquement administrateur**).
+- **Enregistrement automatique du callback (`admindashboard`)** : Lors de la première connexion OAuth publique, l'URL `/api/admin/v1/auth/oauth/callback` est ajoutée automatiquement à `admindashboard` puis **verrouillée**. L'auto-enregistrement ne se redéclenche que si **Autoriser l'accès public** est activé et qu'il ne reste que des adresses loopback (`127.0.0.1` / `localhost` / `::1`) dans la liste.
+
+---
+
 ## Variables d'environnement (Docker / Premier démarrage)
 
 | Variable | Par défaut | Description |
